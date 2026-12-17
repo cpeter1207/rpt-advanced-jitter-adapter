@@ -1,0 +1,20 @@
+#!/usr/bin/make -f
+include /usr/share/dpkg/architecture.mk
+export CARGO_TARGET_DIR = $(CURDIR)/target
+export RUSTFLAGS = -Dwarnings
+
+%:
+	dh $@
+
+override_dh_auto_build:
+	cargo build --release --locked --offline
+
+override_dh_auto_test:
+	cargo test --locked --offline
+	$(CC) $(CPPFLAGS) $(CFLAGS) -std=c11 -Wall -Wextra -Werror -Irust/jitter-adapter/include tests/abi_smoke.c $(LDFLAGS) -ldl -o target/abi_smoke
+	target/abi_smoke "$(CARGO_TARGET_DIR)/release/librptadv_jitter_adapter.so"
+
+override_dh_auto_install:
+	install -Dm755 target/release/librptadv_jitter_adapter.so debian/tmp/usr/lib/$(DEB_HOST_MULTIARCH)/librptadv_jitter_adapter.so.1
+	ln -s librptadv_jitter_adapter.so.1 debian/tmp/usr/lib/$(DEB_HOST_MULTIARCH)/librptadv_jitter_adapter.so
+	install -Dm644 rust/jitter-adapter/include/rptadv_jitter_adapter.h debian/tmp/usr/include/rptadv-system-jitter/rptadv_jitter_adapter.h

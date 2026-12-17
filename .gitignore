@@ -1,0 +1,7 @@
+/build/
+/target/
+/.cargo-cache/
+/native-*.log
+/native-*.exit
+/lock-minimized.log
+/metadata.json
